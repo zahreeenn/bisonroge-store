@@ -1,19 +1,32 @@
 <?php
 session_start();
-if (!isset($_SESSION['admin_logged']) || $_SESSION['admin_logged'] !== true) {
+if (!isset($_SESSION['admin_logged']) \vert{}\vert{}$_SESSION['admin_logged'] !== true) {
     header("Location: ../login.php");
     exit;
 }
 require_once '../config/db.php';
 
+// Proses toggle status (Hide/Show) produk
+if (isset($_GET['toggle_status']) && isset($_GET['id'])) {
+    $id =$_GET['id'];
+    $target_status =$_GET['toggle_status'];
+    
+    if ($target_status === 'active' \vert{}\vert{}$target_status === 'hidden') {
+        $stmt_toggle =$pdo->prepare("UPDATE produk SET status = ? WHERE id_produk = ?");
+        $stmt_toggle->execute([$target_status,$id]);
+    }
+    header("Location: index.php");
+    exit;
+}
+
 // Proses hapus produk
 if (isset($_GET['hapus'])) {
-    $id = $_GET['hapus'];
+    $id =$_GET['hapus'];
     
     // Ambil info gambar untuk dihapus dari folder uploads jika ada
-    $stmt_img = $pdo->prepare("SELECT gambar FROM produk WHERE id_produk = ?");
+    $stmt_img =$pdo->prepare("SELECT gambar FROM produk WHERE id_produk = ?");
     $stmt_img->execute([$id]);
-    $prod = $stmt_img->fetch(PDO::FETCH_ASSOC);
+    $prod =$stmt_img->fetch(PDO::FETCH_ASSOC);
     if ($prod && !empty($prod['gambar'])) {
         $file_path = "../uploads/" . $prod['gambar'];
         if (file_exists($file_path)) {
@@ -21,21 +34,21 @@ if (isset($_GET['hapus'])) {
         }
     }
 
-    $stmt = $pdo->prepare("DELETE FROM produk WHERE id_produk = ?");
+    $stmt =$pdo->prepare("DELETE FROM produk WHERE id_produk = ?");
     $stmt->execute([$id]);
     header("Location: index.php");
     exit;
 }
 
 // Ambil semua data produk beserta nama kategori dan foto galeri pertama sebagai cadangan
-$stmt = $pdo->query("
+$stmt =$pdo->query("
     SELECT p.*, k.nama_kategori, 
            (SELECT nama_file FROM galeri_produk WHERE id_produk = p.id_produk ORDER BY id_galeri ASC LIMIT 1) as galeri_gambar 
     FROM produk p 
     JOIN kategori_produk k ON p.id_kategori = k.id_kategori 
     ORDER BY p.id_produk ASC
 ");
-$produk_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$produk_list =$stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -117,16 +130,17 @@ $produk_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <th>Kategori</th>
                                     <th>Harga (Rp)</th>
                                     <th>Stok</th>
+                                    <th>Status</th>
                                     <th class="text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php if (empty($produk_list)): ?>
                                     <tr>
-                                        <td colspan="7" class="text-center py-4 text-muted">Belum ada data produk.</td>
+                                        <td colspan="8" class="text-center py-4 text-muted">Belum ada data produk.</td>
                                     </tr>
                                 <?php else: ?>
-                                    <?php foreach ($produk_list as $row): ?>
+                                    <?php foreach ($produk_list as$row): ?>
                                     <tr>
                                         <td>
                                             <?php 
@@ -146,28 +160,24 @@ $produk_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <td>
                                             <?php 
                                                 $stok_val = intval($row['stok'] ?? 0);
-                                                if ($stok_val <= 0) {
-                                                    echo '<span class="badge bg-danger">Habis (0 pcs)</span>';
-                                                } elseif ($stok_val <= 3) {
+                                                if ($stok_val <= 0) { echo '<span class="badge bg-danger">Habis (0 pcs)</span>'; } elseif ($stok_val <= 3) {
                                                     echo '<span class="badge bg-warning text-dark">Tipis (' . $stok_val . ' pcs)</span>';
                                                 } else {
                                                     echo '<span class="badge bg-success">' . $stok_val . ' pcs</span>';
                                                 }
                                             ?>
                                         </td>
-                                        <td class="text-center">
-                                            <a href="edit.php?id=<?= $row['id_produk']; ?>" class="btn btn-warning btn-sm rounded-0 text-white"><i class="fa-solid fa-pen-to-square"></i></a>
-                                            <a href="index.php?hapus=<?= $row['id_produk']; ?>" class="btn btn-danger btn-sm rounded-0" onclick="return confirm('Yakin ingin menghapus produk ini?')"><i class="fa-solid fa-trash"></i></a>
+                                        <td>
+                                            <?php 
+                                                $prod_status =$row['status'] ?? 'active';
+                                                if ($prod_status === 'hidden'): 
+                                            ?>
+                                                <span class="badge bg-secondary">Hidden</span>
+                                            <?php else: ?>
+                                                <span class="badge bg-success">Active</span>
+                                            <?php endif; ?>
                                         </td>
-                                    </tr>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </main>
-        </div>
-    </div>
-</body>
-</html>
+                                        <td class="text-center">
+                                            <!-- Tombol Hide / Show -->
+                                            <?php if (($row['status'] ?? 'active') === 'hidden'): ?>
+                                                <a href="index.php?

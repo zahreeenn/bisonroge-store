@@ -16,12 +16,12 @@ try {
 $kategori_filter = $_GET['kategori'] ?? '';
 $cari = $_GET['cari'] ?? '';
 
-// Query produk dengan filter kategori, pencarian nama, dan foto galeri pertama sebagai cadangan
+// Query produk dengan filter kategori, pencarian nama, status aktif/hidden, dan foto galeri pertama sebagai cadangan
 $sql = "SELECT p.*, k.nama_kategori, 
                (SELECT nama_file FROM galeri_produk WHERE id_produk = p.id_produk ORDER BY id_galeri ASC LIMIT 1) as galeri_gambar 
         FROM produk p 
         JOIN kategori_produk k ON p.id_kategori = k.id_kategori 
-        WHERE 1=1";
+        WHERE (p.status = 'active' OR p.status IS NULL)";
 $params = [];
 
 if ($kategori_filter) {
