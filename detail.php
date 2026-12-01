@@ -129,7 +129,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_ulasan'])) {
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Jumlah (Qty):</label>
-                        <input type="number" name="qty" class="form-control rounded-0" value="1" min="1" max="5" style="width: 100px;" required>
+                        <?php if ($produk['is_one_of_one'] == 1): ?>
+                            <!-- Produk 1-of-1 dikunci otomatis jadi 1 dan readonly -->
+                            <input type="number" name="qty" class="form-control rounded-0 bg-light" value="1" min="1" max="1" readonly style="width: 100px;">
+                            <small class="text-danger d-block mt-1">Eksklusif 1-of-1 (Kuantitas terkunci 1)</small>
+                        <?php else: ?>
+                            <!-- Produk regular bebas diubah sesuai stok -->
+                            <input type="number" name="qty" class="form-control rounded-0" value="1" min="1" max="5" style="width: 100px;" required>
+                        <?php endif; ?>
                     </div>
 
                     <button type="submit" name="tambah_keranjang" class="btn btn-dark rounded-0 px-4 py-2">
