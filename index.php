@@ -157,7 +157,7 @@ $metode_list = $stmt_metode->fetchAll(PDO::FETCH_ASSOC);
                                 <?php else: ?>
                                     <?php foreach ($metode_list as $m): ?>
                                     <tr>
-                                        <td><span class="badge bg-success"><?= htmlspecialchars($m['metode_pembayaran']); ?></span></td>
+                                        <td><span class="badge bg-success"><?= htmlspecialchars($m['metode_pembayaran'] ?? ''); ?></span></td>
                                         <td><?= $m['jumlah_transaksi']; ?> pesanan</td>
                                         <td class="text-end fw-semibold">Rp <?= number_format($m['subtotal_pendapatan'], 0, ',', '.'); ?></td>
                                     </tr>
