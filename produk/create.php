@@ -50,8 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Insert ke tabel produk beserta total stok & cover gambar utama
-    $stmt = $pdo->prepare("INSERT INTO produk (id_produk, nama_produk, id_kategori, harga, stok, deskripsi, gambar, is_one_of_one) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    // Insert ke tabel produk beserta total stok, cover gambar utama, dan status active
+    $stmt = $pdo->prepare("INSERT INTO produk (id_produk, nama_produk, id_kategori, harga, stok, deskripsi, gambar, is_one_of_one, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active')");
     $stmt->execute([$id_produk, $nama_produk, $id_kategori, $harga, $stok, $deskripsi, $gambar, $is_one_of_one]);
 
     // Simpan semua foto ke tabel galeri_produk

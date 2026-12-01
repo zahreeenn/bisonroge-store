@@ -1,6 +1,6 @@
 <?php
 session_start();
-if (!isset($_SESSION['admin_logged']) \vert{}\vert{}$_SESSION['admin_logged'] !== true) {
+if (!isset($_SESSION['admin_logged']) || $_SESSION['admin_logged'] !== true) {
     header("Location: ../login.php");
     exit;
 }
@@ -8,12 +8,12 @@ require_once '../config/db.php';
 
 // Proses toggle status (Hide/Show) produk
 if (isset($_GET['toggle_status']) && isset($_GET['id'])) {
-    $id =$_GET['id'];
-    $target_status =$_GET['toggle_status'];
+    $id = $_GET['id'];
+    $target_status = $_GET['toggle_status'];
     
-    if ($target_status === 'active' \vert{}\vert{}$target_status === 'hidden') {
-        $stmt_toggle =$pdo->prepare("UPDATE produk SET status = ? WHERE id_produk = ?");
-        $stmt_toggle->execute([$target_status,$id]);
+    if ($target_status === 'active' || $target_status === 'hidden') {
+        $stmt_toggle = $pdo->prepare("UPDATE produk SET status = ? WHERE id_produk = ?");
+        $stmt_toggle->execute([$target_status, $id]);
     }
     header("Location: index.php");
     exit;
@@ -21,12 +21,12 @@ if (isset($_GET['toggle_status']) && isset($_GET['id'])) {
 
 // Proses hapus produk
 if (isset($_GET['hapus'])) {
-    $id =$_GET['hapus'];
+    $id = $_GET['hapus'];
     
     // Ambil info gambar untuk dihapus dari folder uploads jika ada
-    $stmt_img =$pdo->prepare("SELECT gambar FROM produk WHERE id_produk = ?");
+    $stmt_img = $pdo->prepare("SELECT gambar FROM produk WHERE id_produk = ?");
     $stmt_img->execute([$id]);
-    $prod =$stmt_img->fetch(PDO::FETCH_ASSOC);
+    $prod = $stmt_img->fetch(PDO::FETCH_ASSOC);
     if ($prod && !empty($prod['gambar'])) {
         $file_path = "../uploads/" . $prod['gambar'];
         if (file_exists($file_path)) {
@@ -34,21 +34,21 @@ if (isset($_GET['hapus'])) {
         }
     }
 
-    $stmt =$pdo->prepare("DELETE FROM produk WHERE id_produk = ?");
+    $stmt = $pdo->prepare("DELETE FROM produk WHERE id_produk = ?");
     $stmt->execute([$id]);
     header("Location: index.php");
     exit;
 }
 
 // Ambil semua data produk beserta nama kategori dan foto galeri pertama sebagai cadangan
-$stmt =$pdo->query("
+$stmt = $pdo->query("
     SELECT p.*, k.nama_kategori, 
            (SELECT nama_file FROM galeri_produk WHERE id_produk = p.id_produk ORDER BY id_galeri ASC LIMIT 1) as galeri_gambar 
     FROM produk p 
     JOIN kategori_produk k ON p.id_kategori = k.id_kategori 
     ORDER BY p.id_produk ASC
 ");
-$produk_list =$stmt->fetchAll(PDO::FETCH_ASSOC);
+$produk_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -140,7 +140,7 @@ $produk_list =$stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <td colspan="8" class="text-center py-4 text-muted">Belum ada data produk.</td>
                                     </tr>
                                 <?php else: ?>
-                                    <?php foreach ($produk_list as$row): ?>
+                                    <?php foreach ($produk_list as $row): ?>
                                     <tr>
                                         <td>
                                             <?php 
@@ -160,7 +160,9 @@ $produk_list =$stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <td>
                                             <?php 
                                                 $stok_val = intval($row['stok'] ?? 0);
-                                                if ($stok_val <= 0) { echo '<span class="badge bg-danger">Habis (0 pcs)</span>'; } elseif ($stok_val <= 3) {
+                                                if ($stok_val <= 0) {
+                                                    echo '<span class="badge bg-danger">Habis (0 pcs)</span>';
+                                                } elseif ($stok_val <= 3) {
                                                     echo '<span class="badge bg-warning text-dark">Tipis (' . $stok_val . ' pcs)</span>';
                                                 } else {
                                                     echo '<span class="badge bg-success">' . $stok_val . ' pcs</span>';
@@ -169,7 +171,7 @@ $produk_list =$stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </td>
                                         <td>
                                             <?php 
-                                                $prod_status =$row['status'] ?? 'active';
+                                                $prod_status = $row['status'] ?? 'active';
                                                 if ($prod_status === 'hidden'): 
                                             ?>
                                                 <span class="badge bg-secondary">Hidden</span>
@@ -180,4 +182,23 @@ $produk_list =$stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <td class="text-center">
                                             <!-- Tombol Hide / Show -->
                                             <?php if (($row['status'] ?? 'active') === 'hidden'): ?>
-                                                <a href="index.php?
+                                                <a href="index.php?toggle_status=active&id=<?= $row['id_produk']; ?>" class="btn btn-success btn-sm rounded-0" title="Tampilkan di Toko"><i class="fa-solid fa-eye"></i></a>
+                                            <?php else: ?>
+                                                <a href="index.php?toggle_status=hidden&id=<?= $row['id_produk']; ?>" class="btn btn-secondary btn-sm rounded-0" title="Sembunyikan dari Toko"><i class="fa-solid fa-eye-slash"></i></a>
+                                            <?php endif; ?>
+
+                                            <a href="edit.php?id=<?= $row['id_produk']; ?>" class="btn btn-warning btn-sm rounded-0 text-white" title="Edit Produk"><i class="fa-solid fa-pen-to-square"></i></a>
+                                            <a href="index.php?hapus=<?= $row['id_produk']; ?>" class="btn btn-danger btn-sm rounded-0" title="Hapus Permanen" onclick="return confirm('Yakin ingin menghapus produk ini secara permanen?')"><i class="fa-solid fa-trash"></i></a>
+                                        </td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
