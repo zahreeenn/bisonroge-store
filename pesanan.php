@@ -113,19 +113,19 @@ $transaksi_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <?php foreach ($transaksi_list as $trx): ?>
                                     <tr>
                                         <td>
-                                            <strong><?= htmlspecialchars($trx['transaksi_penjualan_id']); ?></strong><br>
-                                            <small class="text-muted"><?= htmlspecialchars($trx['tanggal_penjualan']); ?></small>
+                                            <strong><?= htmlspecialchars($trx['transaksi_penjualan_id'] ?? ''); ?></strong><br>
+                                            <small class="text-muted"><?= htmlspecialchars($trx['tanggal_penjualan'] ?? ''); ?></small>
                                         </td>
                                         <td>
-                                            <strong><?= htmlspecialchars($trx['nama_pelanggan']); ?></strong><br>
-                                            <span class="small text-muted"><?= htmlspecialchars($trx['no_telepon_pelanggan']); ?></span><br>
-                                            <span class="small"><?= htmlspecialchars($trx['alamat_pelanggan']); ?></span>
+                                            <strong><?= htmlspecialchars($trx['nama_pelanggan'] ?? ''); ?></strong><br>
+                                            <span class="small text-muted"><?= htmlspecialchars($trx['no_telepon_pelanggan'] ?? ''); ?></span><br>
+                                            <span class="small"><?= htmlspecialchars($trx['alamat_pelanggan'] ?? ''); ?></span>
                                         </td>
                                         <td>
-                                            <span class="badge bg-secondary"><?= htmlspecialchars($trx['no_batch']); ?></span>
-                                            <span class="badge bg-success"><?= htmlspecialchars($trx['metode_pembayaran']); ?></span>
+                                            <span class="badge bg-secondary"><?= htmlspecialchars($trx['no_batch'] ?? ''); ?></span>
+                                            <span class="badge bg-success"><?= htmlspecialchars($trx['metode_pembayaran'] ?? ''); ?></span>
                                         </td>
-                                        <td class="fw-bold">Rp <?= number_format($trx['total_harga_jual'], 0, ',', '.'); ?></td>
+                                        <td class="fw-bold">Rp <?= number_format($trx['total_harga_jual'] ?? 0, 0, ',', '.'); ?></td>
                                         <td>
                                             <?php 
                                                 $status = $trx['status_pesanan'] ?? 'Pending';
@@ -138,7 +138,7 @@ $transaksi_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </td>
                                         <td class="text-center">
                                             <form method="POST" class="d-inline-flex gap-1">
-                                                <input type="hidden" name="transaksi_id" value="<?= $trx['transaksi_penjualan_id']; ?>">
+                                                <input type="hidden" name="transaksi_id" value="<?= htmlspecialchars($trx['transaksi_penjualan_id'] ?? ''); ?>">
                                                 <select name="status_pesanan" class="form-select form-select-sm rounded-0" style="width: 120px;">
                                                     <option value="Pending" <?= $status == 'Pending' ? 'selected' : ''; ?>>Pending</option>
                                                     <option value="Diproses" <?= $status == 'Diproses' ? 'selected' : ''; ?>>Diproses</option>
